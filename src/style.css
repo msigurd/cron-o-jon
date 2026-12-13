@@ -1,0 +1,146 @@
+:root {
+  --primary: springgreen;
+  --background: #171717;
+  --text: #a3a3a3;
+  --error: #ff9580;
+  --border: #323232;
+}
+
+html, body { height: 100% }
+
+html { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace }
+
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: var(--background);
+  color: var(--text);
+}
+
+main {
+  width: calc(100% - 2rem);
+  max-width: 38rem;
+  margin-top: 4rem;
+}
+
+footer {
+  margin-top: auto;
+  padding: 3rem 1rem 1rem;
+  font-size: 12px;
+  a { color: inherit }
+}
+
+table {
+  border-collapse: collapse;
+  font-size: .875rem;
+  line-height: 1.625;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 400px;
+  tr {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    text-align: right;
+    padding-right: 1em;
+    width: 12em;
+  }
+  td {
+    text-align: left;
+    padding-left: 1em;
+  }
+}
+
+button {
+  background-color: var(--primary);
+  border: none;
+  padding: .25rem .75rem;
+  user-select: none;
+  font-family: inherit;
+  font-size: .75rem;
+}
+
+::selection { background-color: darkgreen }
+
+.clickable {
+  text-decoration: underline;
+  cursor: pointer;
+  user-select: none;
+}
+
+.invisible { visibility: hidden }
+
+#explanation {
+  color: white;
+  text-align: center;
+  font-size: 38px;
+  font-style: italic;
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+}
+
+#next-runs {
+  text-align: center;
+  font-size: 14px;
+  color: rgb(212 212 212);
+  p { margin: .25rem }
+}
+
+#expression-input-container {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+#expression-input {
+  padding: 1rem 0;
+  color: white;
+  background-color: var(--background);
+  width: 100%;
+  text-align: center;
+  border: 5px solid var(--primary);
+  border-radius: .3rem;
+  font-size: 32px;
+  font-family: inherit;
+  outline: none;
+  &:focus { border-color: white }
+  &.error { border-color: var(--error) }
+  &::selection {
+    color: var(--primary);
+    background-color: darkgreen;
+  }
+}
+
+#cron-parts {
+  text-align: center;
+  font-size: .875rem;
+  margin: 1.25rem 0;
+  span {
+    &.selected:not(.error) { color: var(--primary) }
+    &.error {
+      background-color: var(--error);
+      color: white;
+    }
+  }
+  span + span { margin-left: 1em }
+}
+
+#random-btn {
+  float: right;
+  margin-right: 1rem;
+}
+
+#copy-btn {
+  border-radius: .125rem;
+  font-weight: bold;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  margin: auto 1rem auto 0;
+  height: min-content;
+  cursor: pointer;
+}

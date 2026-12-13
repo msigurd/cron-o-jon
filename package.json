@@ -1,0 +1,19 @@
+{
+  "name": "cron-o-jon",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^8.3.6"
+  },
+  "dependencies": {
+    "cron-schedule": "^7.0.0",
+    "cron-validate": "^1.5.3",
+    "cronstrue": "^3.43.0"
+  }
+}

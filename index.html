@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cron-o-Jon — Cron Expression Editor</title>
+    <link rel="stylesheet" href="./src/style.css">
+    <meta name="description" content="A cron expression editor.">
+    <script type="module" src="./src/main.js" defer></script>
+  </head>
+  <body>
+    <noscript>Please enable JavaScript to use Cron-o-Jon.</noscript>
+    <main>
+      <p id="explanation">Every minute</p>
+      <div id="next-runs">
+        <p>
+          <span id="expand-runs-btn" class="clickable">next</span> at <span id="first-run">2026-01-01 00:01:00</span>
+        </p>
+        <div id="further-runs" hidden>
+          <p>then at <span id="second-run">2026-01-01 00:02:00</span></p>
+          <p>then at <span id="third-run">2026-01-01 00:03:00</span></p>
+          <p>then at <span id="fourth-run">2026-01-01 00:04:00</span></p>
+          <p>then at <span id="fifth-run">2026-01-01 00:05:00</span></p>
+        </div>
+      </div>
+      <button id="random-btn" type="button" class="clickable">random</button>
+      <div id="expression-input-container">
+        <input id="expression-input" value="* * * * *" />
+        <button id="copy-btn" type="button">Copy</button>
+      </div>
+      <p id="cron-parts">
+        <span id="cron-parts__minute" class="clickable">minute</span>
+        <span id="cron-parts__hour" class="clickable">hour</span>
+        <span id="cron-parts__day" class="clickable">day</span>
+        <span id="cron-parts__month" class="clickable">month</span>
+        <span id="cron-parts__weekday" class="clickable">weekday</span>
+      </p>
+      <table>
+        <tbody>
+          <tr>
+            <th>*</th>
+            <td>any value</td>
+          </tr>
+          <tr>
+            <th>,</th>
+            <td>value list separator</td>
+          </tr>
+          <tr>
+            <th>-</th>
+            <td>range of values</td>
+          </tr>
+          <tr>
+            <th>/</th>
+            <td>step values</td>
+          </tr>
+        </tbody>
+        <tbody id="parts__full">
+          <tr>
+            <th>@yearly</th>
+            <td>(non-standard)</td>
+          </tr>
+          <tr>
+            <th>@annually</th>
+            <td>(non-standard)</td>
+          </tr>
+          <tr>
+            <th>@monthly</th>
+            <td>(non-standard)</td>
+          </tr>
+          <tr>
+            <th>@weekly</th>
+            <td>(non-standard)</td>
+          </tr>
+          <tr>
+            <th>@daily</th>
+            <td>(non-standard)</td>
+          </tr>
+          <tr>
+            <th>@hourly</th>
+            <td>(non-standard)</td>
+          </tr>
+          <tr>
+            <th>@reboot</th>
+            <td>(non-standard)</td>
+          </tr>
+        </tbody>
+        <tbody id="parts__minute" hidden>
+          <tr>
+            <th>0-59</th>
+            <td>allowed values</td>
+          </tr>
+        </tbody>
+        <tbody id="parts__hour" hidden>
+          <tr>
+            <th>0-23</th>
+            <td>allowed values</td>
+          </tr>
+        </tbody>
+        <tbody id="parts__day" hidden>
+          <tr>
+            <th>1-31</th>
+            <td>allowed values</td>
+          </tr>
+        </tbody>
+        <tbody id="parts__month" hidden>
+          <tr>
+            <th>1-12</th>
+            <td>allowed values</td>
+          </tr>
+          <tr>
+            <th>JAN-DEC</th>
+            <td>alternative single values</td>
+          </tr>
+        </tbody>
+        <tbody id="parts__weekday" hidden>
+          <tr>
+            <th>0-6</th>
+            <td>allowed values</td>
+          </tr>
+          <tr>
+            <th>SUN-SAT</th>
+            <td>alternative single values</td>
+          </tr>
+          <tr>
+            <th>7</th>
+            <td>sunday (non-standard)</td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+    <footer>
+      <a href="https://github.com/msigurd/cron-o-jon" target="_blank" rel="noopener noreferrer">
+        Source code
+      </a>
+    </footer>
+  </body>
+</html>
