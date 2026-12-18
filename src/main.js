@@ -1,11 +1,7 @@
-import * as cronValidateModule from 'cron-validate';
-import cronstrue from 'cronstrue';
-import { parseCronExpression } from 'cron-schedule';
-import CRONSTRUE_OPTIONS from './CRONSTRUE_OPTIONS.js';
-import CRON_VALIDATE_OPTIONS from './CRON_VALIDATE_OPTIONS.js';
+import { CronExpression } from './CronExpression.js';
+
 import SAMPLE_EXPRESSIONS from './SAMPLE_EXPRESSIONS.js';
 
-const CRON_VALIDATE = cronValidateModule.default.default; // documented usage of cron-validate doesn't work
 const EXPRESSION_INPUT_EL = document.getElementById('expression-input');
 const EXPLANATION_EL = document.getElementById('explanation');
 const NEXT_RUNS_EL = document.getElementById('next-runs');
@@ -32,8 +28,8 @@ const PARTS_TABLE_WEEKDAY = document.getElementById('parts__weekday');
 const PARTS_TABLES = Object.freeze([PARTS_TABLE_FULL, PARTS_TABLE_MINUTE, PARTS_TABLE_HOUR, PARTS_TABLE_DAY, PARTS_TABLE_MONTH, PARTS_TABLE_WEEKDAY]);
 const RANDOM_BTN = document.getElementById('random-btn');
 const COPY_BTN = document.getElementById('copy-btn');
-const CRON_MACROS = Object.freeze(['@yearly', '@annually', '@monthly', '@weekly', '@daily', '@hourly', '@reboot']);
 
+let expression;
 let sampleExpressionsIndex = -1;
 
 readHash();
@@ -43,54 +39,25 @@ function handleExpressionInput({ target: { value } }) {
   process(value);
 }
 
-function process(expression) {
+function process(expressionStr) {
   showError(false);
   showPartErrors([]);
-  const normalizedExpression = normalize(expression);
 
-  if (CRON_MACROS.includes(normalizedExpression)) { // cron-validate doesn't recognize macros
-    explain(normalizedExpression);
+  expression = new CronExpression(expressionStr);
 
-    if (normalizedExpression === '@reboot') // event-based; no equivalent cron schedule
-      NEXT_RUNS_EL.classList.add('invisible');
-    else populateNextRuns(normalizedExpression);
-
+  if (!expression.isValid()) {
+    showError(true);
+    showPartErrors(expression.erroredParts);
     return;
   }
 
-  const cronResult = CRON_VALIDATE(normalizedExpression, CRON_VALIDATE_OPTIONS);
+  setExplanation();
 
-  if (cronResult.isValid()) {
-    explain(normalizedExpression);
-    populateNextRuns(normalizedExpression);
-  } else {
-    showError(true);
-    showPartErrors(getErroredParts(cronResult.error));
-  }
+  expression.isTimeBased() ? populateNextRuns() : NEXT_RUNS_EL.classList.add('invisible');
 }
 
-function getErroredParts(errors) {
-  if (errors.length === 5) return ['minute', 'hour', 'day', 'month', 'weekday'];
-
-  const partPatternMap = { minute: 'minutes', hour: 'hours', day: 'daysOfMonth', month: 'months', weekday: 'daysOfWeek' };
-  const erroredParts = [];
-
-  for (const [part, pattern] of Object.entries(partPatternMap)) {
-    for (let i = 0; i < errors.length; i++) {
-      const error = errors[i];
-      if (error.includes(`of ${pattern} field`)) {
-        erroredParts.push(part);
-        break;
-      }
-    }
-  }
-
-  return erroredParts;
-}
-
-function explain(expression) {
-  const explanation = cronstrue.toString(expression, CRONSTRUE_OPTIONS);
-  EXPLANATION_EL.innerText = explanation;
+function setExplanation() {
+  EXPLANATION_EL.innerText = expression.explain();
 }
 
 function handleExpressionInputClick() {
@@ -101,7 +68,7 @@ function handleExpressionInputClick() {
     return;
   }
 
-  const indexMap = cronPartIndexes(EXPRESSION_INPUT_EL.value);
+  const indexMap = expression.partsIndexes;
   let selectedPart;
 
   for (const [name, { start, end }] of Object.entries(indexMap)) {
@@ -121,12 +88,8 @@ function handleExpressionInputBlur() {
   togglePartsTable('full');
 }
 
-function normalize(expression) {
-  return expression.trim().split(/\s+/).join(' ');
-}
-
 function normalizeExpression() {
-  EXPRESSION_INPUT_EL.value = normalize(EXPRESSION_INPUT_EL.value);
+  EXPRESSION_INPUT_EL.value = expression.toString();
 }
 
 function showError(bool) {
@@ -142,10 +105,10 @@ async function copy() {
 }
 
 function handleCronPartsSpanClick({ target }) {
-  if (EXPRESSION_INPUT_EL.value[0] === '@') return; // don't handle macros
+  if (expression.isMacro()) return; // don't handle macros
 
   const part = target.innerText;
-  const partIndexes = cronPartIndexes(EXPRESSION_INPUT_EL.value);
+  const partIndexes = expression.partsIndexes;
   EXPRESSION_INPUT_EL.focus();
   EXPRESSION_INPUT_EL.setSelectionRange(partIndexes[part]['start'], partIndexes[part]['end']);
   highlightSelectedPart(part);
@@ -174,10 +137,8 @@ function randomize() {
   process(expression);
 }
 
-function populateNextRuns(expression) {
-  const cron = parseCronExpression(expression);
-
-  for (const [i, date] of cron.getNextDates(RUN_ELS.length).entries()) {
+function populateNextRuns() {
+  for (const [i, date] of expression.nextDates(RUN_ELS.length).entries()) {
     RUN_ELS[i].innerText = formatDate(date);
   }
 
@@ -213,39 +174,6 @@ function hashToExpression(hash) {
   return hash.replace(/_/g, ' ');
 }
 
-function cronPartIndexes(expression) {
-  const cronPartIndexes = {
-    minute: { start: undefined, end: undefined },
-    hour: { start: undefined, end: undefined },
-    day: { start: undefined, end: undefined },
-    month: { start: undefined, end: undefined },
-    weekday: { start: undefined, end: undefined },
-  };
-  const cronParts = Object.keys(cronPartIndexes);
-  const cronPartValues = expression.split(/\s+/).filter(Boolean);
-
-  for (let i = 0; i < cronParts.length; i++) {
-    const partValue = cronPartValues[i];
-
-    if (!partValue) { /* expression is invalid with less than 5 parts, so use last part's indexes */
-      cronPartIndexes[cronParts[i]].start = cronPartIndexes[cronParts[i-1]]?.start || 0;
-      cronPartIndexes[cronParts[i]].end = cronPartIndexes[cronParts[i-1]]?.end || 0;
-      continue;
-    }
-
-    const startIndex = expression.indexOf(partValue);
-    const endIndex = startIndex + partValue.length;
-
-    // indexes registered, replace part value with blank string of same length
-    expression = expression.replace(partValue, ' '.repeat(partValue.length));
-
-    cronPartIndexes[cronParts[i]].start = startIndex;
-    cronPartIndexes[cronParts[i]].end = endIndex;
-  }
-
-  return cronPartIndexes;
-}
-
 function readHash() {
   const expression = hashToExpression(window.location.hash).replace('#', '');
   if (!expression) return;
@@ -255,8 +183,7 @@ function readHash() {
 }
 
 function setHash(expression) {
-  const normalizedExpression = normalize(expression);
-  window.location.hash = expressionToHash(normalizedExpression);
+  window.location.hash = expressionToHash(expression.toString());
 }
 
 EXPRESSION_INPUT_EL.addEventListener('input', handleExpressionInput);
