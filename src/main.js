@@ -48,8 +48,7 @@ function setExplanation() {
 function handleExpressionInputClick() {
   const selectedIndex = EXPRESSION_INPUT_EL.selectionStart;
   if (selectedIndex !== EXPRESSION_INPUT_EL.selectionEnd || EXPRESSION_INPUT_EL.value[0] === '@') {
-    highlightSelectedPart('');
-    togglePartsTable('full');
+    dehighlight();
     return;
   }
 
@@ -63,12 +62,20 @@ function handleExpressionInputClick() {
     break;
   }
 
-  highlightSelectedPart(selectedPart);
-  togglePartsTable(selectedPart);
+  highlight(selectedPart);
 }
 
 function handleExpressionInputBlur() {
   normalizeExpression();
+  dehighlight();
+}
+
+function highlight(part) {
+  highlightSelectedPart(part);
+  togglePartsTable(part);
+}
+
+function dehighlight() {
   highlightSelectedPart('');
   togglePartsTable('full');
 }
@@ -96,8 +103,7 @@ function handleCronPartsSpanClick({ target }) {
   const partIndexes = expression.partsIndexes;
   EXPRESSION_INPUT_EL.focus();
   EXPRESSION_INPUT_EL.setSelectionRange(partIndexes[part]['start'], partIndexes[part]['end']);
-  highlightSelectedPart(part);
-  togglePartsTable(part);
+  highlight(part);
 }
 
 function highlightSelectedPart(name) {
