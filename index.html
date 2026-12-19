@@ -14,13 +14,15 @@
       <p id="explanation">Every minute</p>
       <div id="next-runs">
         <p>
-          <span id="expand-runs-btn" class="clickable">next</span> at <span id="first-run">2026-01-01 00:01:00</span>
+          <span id="expand-runs-btn" class="clickable">next</span>
+          at
+          <span id="first-run" class="run">2026-01-01 00:01:00</span>
         </p>
         <div id="further-runs" hidden>
-          <p>then at <span id="second-run">2026-01-01 00:02:00</span></p>
-          <p>then at <span id="third-run">2026-01-01 00:03:00</span></p>
-          <p>then at <span id="fourth-run">2026-01-01 00:04:00</span></p>
-          <p>then at <span id="fifth-run">2026-01-01 00:05:00</span></p>
+          <p>then at <span id="second-run" class="run">2026-01-01 00:02:00</span></p>
+          <p>then at <span id="third-run" class="run">2026-01-01 00:03:00</span></p>
+          <p>then at <span id="fourth-run" class="run">2026-01-01 00:04:00</span></p>
+          <p>then at <span id="fifth-run" class="run">2026-01-01 00:05:00</span></p>
         </div>
       </div>
       <button id="random-btn" type="button" class="clickable">random</button>
@@ -29,11 +31,11 @@
         <button id="copy-btn" type="button">Copy</button>
       </div>
       <p id="cron-parts">
-        <span id="cron-parts__minute" class="clickable">minute</span>
-        <span id="cron-parts__hour" class="clickable">hour</span>
-        <span id="cron-parts__day" class="clickable">day</span>
-        <span id="cron-parts__month" class="clickable">month</span>
-        <span id="cron-parts__weekday" class="clickable">weekday</span>
+        <span id="cron-parts__minute" class="cron-part clickable">minute</span>
+        <span id="cron-parts__hour" class="cron-part clickable">hour</span>
+        <span id="cron-parts__day" class="cron-part clickable">day</span>
+        <span id="cron-parts__month" class="cron-part clickable">month</span>
+        <span id="cron-parts__weekday" class="cron-part clickable">weekday</span>
       </p>
       <table>
         <tbody>
@@ -54,7 +56,7 @@
             <td>step values</td>
           </tr>
         </tbody>
-        <tbody id="parts__full">
+        <tbody id="parts__full" class="parts-table">
           <tr>
             <th>@yearly</th>
             <td>(non-standard)</td>
@@ -84,25 +86,25 @@
             <td>(non-standard)</td>
           </tr>
         </tbody>
-        <tbody id="parts__minute" hidden>
+        <tbody id="parts__minute" class="parts-table" hidden>
           <tr>
             <th>0-59</th>
             <td>allowed values</td>
           </tr>
         </tbody>
-        <tbody id="parts__hour" hidden>
+        <tbody id="parts__hour" class="parts-table" hidden>
           <tr>
             <th>0-23</th>
             <td>allowed values</td>
           </tr>
         </tbody>
-        <tbody id="parts__day" hidden>
+        <tbody id="parts__day" class="parts-table" hidden>
           <tr>
             <th>1-31</th>
             <td>allowed values</td>
           </tr>
         </tbody>
-        <tbody id="parts__month" hidden>
+        <tbody id="parts__month" class="parts-table" hidden>
           <tr>
             <th>1-12</th>
             <td>allowed values</td>
@@ -112,7 +114,7 @@
             <td>alternative single values</td>
           </tr>
         </tbody>
-        <tbody id="parts__weekday" hidden>
+        <tbody id="parts__weekday" class="parts-table" hidden>
           <tr>
             <th>0-6</th>
             <td>allowed values</td>
