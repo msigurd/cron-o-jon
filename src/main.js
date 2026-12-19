@@ -49,26 +49,26 @@ function setExplanation() {
   EXPLANATION_EL.innerText = expression.explain();
 }
 
-function handleExpressionInputClick() {
-  const selectedIndex = EXPRESSION_INPUT_EL.selectionStart;
-  if (selectedIndex !== EXPRESSION_INPUT_EL.selectionEnd || EXPRESSION_INPUT_EL.value[0] === '@') {
+function handleExpressionInputClick({ target: { selectionStart }}) {
+  if (expression.isMacro()) {
     dehighlight();
     return;
   }
 
-  const indexMap = expression.partsIndexes;
-  let selectedPart;
+  const selectedPart = expression.partAt(selectionStart);
 
-  for (const [name, { end }] of Object.entries(indexMap)) {
-    if (selectedIndex > end) continue;
+  highlight(selectedPart ? selectedPart : 'weekday');
+}
 
-    selectedPart = name;
-    break;
+function handleExpressionInputSelect({ target: { selectionStart, selectionEnd } }) {
+  if (expression.isMacro()) {
+    dehighlight();
+    return;
   }
 
-  if (!selectedPart) selectedPart = 'weekday'; // when selectedIndex is past weekday
+  const selectedPart = expression.partAt(selectionStart, selectionEnd);
 
-  highlight(selectedPart);
+  selectedPart ? highlight(selectedPart) : dehighlight();
 }
 
 function handleExpressionInputBlur() {
@@ -186,6 +186,7 @@ function setHash() {
 
 EXPRESSION_INPUT_EL.addEventListener('input', handleExpressionInput);
 EXPRESSION_INPUT_EL.addEventListener('click', handleExpressionInputClick);
+EXPRESSION_INPUT_EL.addEventListener('select', handleExpressionInputSelect);
 EXPRESSION_INPUT_EL.addEventListener('blur', handleExpressionInputBlur);
 RANDOM_BTN.addEventListener('click', randomize);
 COPY_BTN.addEventListener('click', copy);

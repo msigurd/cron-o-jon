@@ -53,6 +53,15 @@ export class CronExpression {
     return this.#expressionStr !== '@reboot';
   }
 
+  partAt(indexStart, indexEnd = undefined) {
+    for (const [name, { start, end }] of Object.entries(this.partsIndexes)) {
+      if (indexStart > end) continue;
+      if (indexEnd && (indexStart < start || indexEnd > end)) continue;
+
+      return name;
+    }
+  }
+
   get erroredParts() {
     const errors = CRON_VALIDATE(this.#expressionStr, CRON_VALIDATE_OPTIONS).error;
 
