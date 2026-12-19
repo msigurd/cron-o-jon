@@ -16,6 +16,7 @@ const COPY_BTN = document.getElementById('copy-btn');
 let expression;
 let sampleExpressionsIndex = -1;
 
+process(EXPRESSION_INPUT_EL.value);
 readHash();
 
 function handleExpressionInput({ target: { value } }) {
