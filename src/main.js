@@ -28,7 +28,7 @@ function process(expressionStr) {
   showError(false);
   showPartErrors([]);
 
-  expression = new CronExpression(expressionStr);
+  setExpression(expressionStr);
 
   if (!expression.isValid()) {
     showError(true);
@@ -39,6 +39,10 @@ function process(expressionStr) {
   setExplanation();
 
   expression.isTimeBased() ? populateNextRuns() : NEXT_RUNS_EL.classList.add('invisible');
+}
+
+function setExpression(expressionStr) {
+  expression = new CronExpression(expressionStr);
 }
 
 function setExplanation() {
@@ -82,7 +86,7 @@ function dehighlight() {
 
 function normalizeExpression() {
   EXPRESSION_INPUT_EL.value = expression.toString();
-  process(EXPRESSION_INPUT_EL.value); // updates CronExpression#rawExpressionStr
+  setExpression(EXPRESSION_INPUT_EL.value); // updates CronExpression#rawExpressionStr
 }
 
 function showError(bool) {
