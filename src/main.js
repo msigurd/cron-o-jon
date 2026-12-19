@@ -59,12 +59,14 @@ function handleExpressionInputClick() {
   const indexMap = expression.partsIndexes;
   let selectedPart;
 
-  for (const [name, { start, end }] of Object.entries(indexMap)) {
-    if (selectedIndex < start || selectedIndex > end) continue;
+  for (const [name, { end }] of Object.entries(indexMap)) {
+    if (selectedIndex > end) continue;
 
     selectedPart = name;
     break;
   }
+
+  if (!selectedPart) selectedPart = 'weekday'; // when selectedIndex is past weekday
 
   highlight(selectedPart);
 }
