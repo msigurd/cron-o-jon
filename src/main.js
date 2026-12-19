@@ -82,6 +82,7 @@ function dehighlight() {
 
 function normalizeExpression() {
   EXPRESSION_INPUT_EL.value = expression.toString();
+  process(EXPRESSION_INPUT_EL.value); // updates CronExpression#rawExpressionStr
 }
 
 function showError(bool) {

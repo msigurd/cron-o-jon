@@ -15,10 +15,11 @@ const VALID_CRON_MACROS = Object.freeze(['@yearly', '@annually', '@monthly', '@w
 
 export class CronExpression {
   #expressionStr;
+  #rawExpressionStr;
 
   constructor(expressionStr) {
-    this.#expressionStr = expressionStr;
-    this.#normalize();
+    this.#expressionStr = this.#normalized(expressionStr);
+    this.#rawExpressionStr = expressionStr;
   }
 
   toString() {
@@ -78,7 +79,7 @@ export class CronExpression {
   get partsIndexes() {
     if (this._partsIndexes) return this._partsIndexes;
 
-    let expression = this.#expressionStr;
+    let expression = this.#rawExpressionStr;
 
     const indexes = {
       minute: { start: undefined, end: undefined },
@@ -112,8 +113,8 @@ export class CronExpression {
     return this._partsIndexes = indexes;
   }
 
-  #normalize() {
-    this.#expressionStr = this.#expressionStr.trim().split(/\s+/).join(' ');
+  #normalized(expressionStr) {
+    return expressionStr.trim().split(/\s+/).join(' ');
   }
 
   #validate() {
