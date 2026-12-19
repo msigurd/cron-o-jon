@@ -20,8 +20,8 @@ process(EXPRESSION_INPUT_EL.value);
 readHash();
 
 function handleExpressionInput({ target: { value } }) {
-  setHash(value);
   process(value);
+  setHash();
 }
 
 function process(expressionStr) {
@@ -124,8 +124,8 @@ function randomize() {
 
   const expression = SAMPLE_EXPRESSIONS[sampleExpressionsIndex];
   EXPRESSION_INPUT_EL.value = expression;
-  setHash(expression);
   process(expression);
+  setHash();
 }
 
 function populateNextRuns() {
@@ -173,7 +173,7 @@ function readHash() {
   process(expression);
 }
 
-function setHash(expression) {
+function setHash() {
   window.location.hash = expressionToHash(expression.toString());
 }
 
