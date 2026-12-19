@@ -76,6 +76,8 @@ export class CronExpression {
   }
 
   get partsIndexes() {
+    if (this._partsIndexes) return this._partsIndexes;
+
     let expression = this.#expressionStr;
 
     const indexes = {
@@ -107,7 +109,7 @@ export class CronExpression {
       indexes[cronParts[i]].end = endIndex;
     }
 
-    return indexes;
+    return this._partsIndexes = indexes;
   }
 
   #normalize() {
