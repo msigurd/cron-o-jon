@@ -1,0 +1,158 @@
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
+import { CronExpression } from './CronExpression.js'
+
+describe('CronExpression', () => {
+  describe('toString()', () => {
+    it('returns the expression normalized', () => {
+      const expression = new CronExpression(' * * * * * ')
+
+      expect(expression.toString()).toEqual('* * * * *')
+    })
+  })
+
+  describe('isValid()', () => {
+    it('returns true with valid expression', () => {
+      const expression = new CronExpression('* * * * *')
+
+      expect(expression.isValid()).toBeTruthy()
+    })
+
+    it('returns false with invalid expression', () => {
+      const expression = new CronExpression('60 * * * *')
+
+      expect(expression.isValid()).toBeFalsy()
+    })
+  })
+
+  describe('explain()', () => {
+    it('returns an explanation of the expression', () => {
+      const expression = new CronExpression('* * * * *')
+
+      expect(expression.explain()).toEqual('Every minute')
+    })
+  })
+
+  describe('nextDates()', () => {
+    beforeEach(() => {
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date('2026-01-01T00:00:00Z'))
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('returns a given amount of next run dates for expression', () => {
+      const expression = new CronExpression('* * * * *')
+
+      expect(expression.nextDates(1)).toEqual([new Date('2026-01-01T00:01:00Z')])
+      expect(expression.nextDates(2)).toEqual([new Date('2026-01-01T00:01:00Z'), new Date('2026-01-01T00:02:00Z')])
+    })
+
+    it('throws error if given amount is less than 1', () => {
+      const expression = new CronExpression('* * * * *')
+
+      expect(() => expression.nextDates(0)).toThrow()
+    })
+  })
+
+  describe('isMacro()', () => {
+    it('returns true if expression is a macro', () => {
+      const expression = new CronExpression('@hourly')
+
+      expect(expression.isMacro()).toBeTruthy()
+    })
+
+    it('returns false if expression is not a macro', () => {
+      const expression = new CronExpression('* * * * *')
+
+      expect(expression.isMacro()).toBeFalsy()
+    })
+  })
+
+  describe('isTimeBased()', () => {
+    it('returns true if expression is time based', () => {
+      const expression = new CronExpression('* * * * *')
+
+      expect(expression.isTimeBased()).toBeTruthy()
+    })
+
+    it('returns false if expression is not time based', () => {
+      const expression = new CronExpression('@reboot')
+
+      expect(expression.isTimeBased()).toBeFalsy()
+    })
+  })
+
+  describe('partAt()', () => {
+    it('returns part right after index', () => {
+      const expression = new CronExpression('   * * * * *  ')
+
+      expect(expression.partAt(5)).toEqual('hour')
+    })
+
+    it('returns part right before index', () => {
+      const expression = new CronExpression('   * * * * *  ')
+
+      expect(expression.partAt(6)).toEqual('hour')
+    })
+
+    it('returns part covered entirely by indexes', () => {
+      const expression = new CronExpression('   * 23 * * *  ')
+
+      expect(expression.partAt(5, 7)).toEqual('hour')
+    })
+
+    it('returns part covered partly by indexes', () => {
+      const expression = new CronExpression('   * 23 * * *  ')
+
+      expect(expression.partAt(5, 6)).toEqual('hour')
+    })
+
+    it('returns nothing when not at exact indexes', () => {
+      const expression = new CronExpression('   * 23 * * *  ')
+
+      expect(expression.partAt(5, 8)).toBeUndefined()
+    })
+
+    it('returns minute when index is on whitespace before it', () => {
+      const expression = new CronExpression('   * * * * *  ')
+
+      expect(expression.partAt(1)).toEqual('minute')
+    })
+  })
+
+  describe('erroredParts', () => {
+    it('returns array of parts with errors', () => {
+      const expression = new CronExpression('60 * 32 * *')
+
+      expect(expression.erroredParts.toSorted()).toEqual(['minute', 'day'].toSorted())
+    })
+
+    it('returns empty array when no errors', () => {
+      const expression = new CronExpression('* * * * *')
+
+      expect(expression.erroredParts).toEqual([])
+    })
+
+    it('returns all parts when all have errors', () => {
+      const expression = new CronExpression('60 24 32 13 8')
+
+      expect(expression.erroredParts.toSorted()).toEqual(['minute', 'hour', 'day', 'month', 'weekday'].toSorted())
+    })
+  })
+
+  describe('partsIndexes', () => {
+    it("returns an object of all parts' indexes", () => {
+      const expression = new CronExpression('   30  6   * *     1-5     ')
+
+      expect(expression.partsIndexes).toEqual({
+        minute: { start: 3, end: 5 },
+        hour: { start: 7, end: 8 },
+        day: { start: 11, end: 12 },
+        month: { start: 13, end: 14 },
+        weekday: { start: 19, end: 22 }
+      })
+    })
+  })
+})

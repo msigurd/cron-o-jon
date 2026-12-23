@@ -7,3 +7,8 @@ services:
       - "5173:5173"
     volumes:
       - ./:/app
+  test:
+    image: docker.io/node:26
+    command: sh -c "cd /app && npm run test"
+    volumes:
+      - ./:/app
