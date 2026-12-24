@@ -1,6 +1,12 @@
 name: CI
 
-on: push
+on:
+  push:
+    # Pushes to main run CI through main.yml
+    branches-ignore: [main]
+
+  # Called by main.yml
+  workflow_call:
 
 jobs:
   test:
