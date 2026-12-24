@@ -65,7 +65,7 @@ export class CronExpression {
   get erroredParts() {
     const errors = CRON_VALIDATE(this.#expressionStr, CRON_VALIDATE_OPTIONS).error;
 
-    if (!errors.length) return [];
+    if (!errors) return [];
 
     if (errors.length === 5) return CRON_PARTS;
 
