@@ -186,6 +186,7 @@ function setHash() {
 
 EXPRESSION_INPUT_EL.addEventListener('input', handleExpressionInput);
 EXPRESSION_INPUT_EL.addEventListener('click', handleExpressionInputClick);
+EXPRESSION_INPUT_EL.addEventListener('keyup', handleExpressionInputClick);
 EXPRESSION_INPUT_EL.addEventListener('select', handleExpressionInputSelect);
 EXPRESSION_INPUT_EL.addEventListener('blur', handleExpressionInputBlur);
 RANDOM_BTN.addEventListener('click', randomize);
