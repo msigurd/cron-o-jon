@@ -85,33 +85,26 @@ export class CronExpression {
 
     let expression = this.#rawExpressionStr;
 
-    const indexes = {
-      minute: { start: undefined, end: undefined },
-      hour: { start: undefined, end: undefined },
-      day: { start: undefined, end: undefined },
-      month: { start: undefined, end: undefined },
-      weekday: { start: undefined, end: undefined },
-    };
-    const cronParts = Object.keys(indexes);
+    const indexes = {};
     const cronPartValues = expression.split(/\s+/).filter(Boolean);
 
-    for (let i = 0; i < cronParts.length; i++) {
+    for (const [i, part] of CRON_PARTS.entries()) {
+      let start, end;
+
       const partValue = cronPartValues[i];
 
       if (!partValue) { /* expression is invalid with less than 5 parts, so use last part's indexes */
-        indexes[cronParts[i]].start = indexes[cronParts[i-1]]?.start || 0;
-        indexes[cronParts[i]].end = indexes[cronParts[i-1]]?.end || 0;
-        continue;
+        start = indexes[CRON_PARTS[i-1]]?.start || 0;
+        end = indexes[CRON_PARTS[i-1]]?.end || 0;
+      } else {
+        start = expression.indexOf(partValue);
+        end = start + partValue.length;
+
+        // indexes registered, replace part value with blank string of same length
+        expression = expression.replace(partValue, ' '.repeat(partValue.length));
       }
 
-      const startIndex = expression.indexOf(partValue);
-      const endIndex = startIndex + partValue.length;
-
-      // indexes registered, replace part value with blank string of same length
-      expression = expression.replace(partValue, ' '.repeat(partValue.length));
-
-      indexes[cronParts[i]].start = startIndex;
-      indexes[cronParts[i]].end = endIndex;
+      indexes[part] = { start, end };
     }
 
     return this._partsIndexes = indexes;
