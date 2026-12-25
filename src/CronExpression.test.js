@@ -154,5 +154,29 @@ describe('CronExpression', () => {
         weekday: { start: 19, end: 22 }
       })
     })
+
+    it("returns an object of all parts' indexes when less than 5 parts", () => {
+      const expression = new CronExpression('   30  6   *     1-5     ')
+
+      expect(expression.partsIndexes).toEqual({
+        minute: { start: 3, end: 5 },
+        hour: { start: 7, end: 8 },
+        day: { start: 11, end: 12 },
+        month: { start: 17, end: 20 },
+        weekday: { start: 17, end: 20 }
+      })
+    })
+
+    it("returns an object of all parts' indexes when more than 5 parts", () => {
+      const expression = new CronExpression('   30  6   * *     1-5     *    ')
+
+      expect(expression.partsIndexes).toEqual({
+        minute: { start: 3, end: 5 },
+        hour: { start: 7, end: 8 },
+        day: { start: 11, end: 12 },
+        month: { start: 13, end: 14 },
+        weekday: { start: 19, end: 22 }
+      })
+    })
   })
 })
