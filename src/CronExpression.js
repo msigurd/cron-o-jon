@@ -67,19 +67,14 @@ export class CronExpression {
 
     if (!errors) return [];
 
-    if (errors.length === 5) return CRON_PARTS;
-
-    const partPatternMap = { minute: 'minutes', hour: 'hours', day: 'daysOfMonth', month: 'months', weekday: 'daysOfWeek' };
+    const partToPatternMap = { minute: 'minutes', hour: 'hours', day: 'daysOfMonth', month: 'months', weekday: 'daysOfWeek' };
+    const joinedErrors = errors.join();
     const erroredParts = [];
 
-    for (const [part, pattern] of Object.entries(partPatternMap)) {
-      for (let i = 0; i < errors.length; i++) {
-        const error = errors[i];
-        if (error.includes(`of ${pattern} field`)) {
-          erroredParts.push(part);
-          break;
-        }
-      }
+    for (const [part, pattern] of Object.entries(partToPatternMap)) {
+      if (!joinedErrors.includes(`of ${pattern} field`)) continue;
+
+      erroredParts.push(part);
     }
 
     return erroredParts;
