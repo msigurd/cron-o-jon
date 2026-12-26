@@ -189,6 +189,12 @@ describe('CronExpression', () => {
 
       expect(expression.erroredParts.toSorted()).toEqual(['minute', 'hour', 'day', 'month', 'weekday'].toSorted())
     })
+
+    it('returns empty array for valid macro', () => {
+      const expression = new CronExpression('@hourly')
+
+      expect(expression.erroredParts).toEqual([])
+    })
   })
 
   describe('partsIndexes', () => {
