@@ -178,5 +178,29 @@ describe('CronExpression', () => {
         weekday: { start: 19, end: 22 }
       })
     })
+
+    it("returns an object of all parts' indexes as 0 when no parts", () => {
+      const expression = new CronExpression('       ')
+
+      expect(expression.partsIndexes).toEqual({
+        minute: { start: 0, end: 0 },
+        hour: { start: 0, end: 0 },
+        day: { start: 0, end: 0 },
+        month: { start: 0, end: 0 },
+        weekday: { start: 0, end: 0 }
+      })
+    })
+
+    it("returns an object of all parts' indexes as 0 when empty expression", () => {
+      const expression = new CronExpression('')
+
+      expect(expression.partsIndexes).toEqual({
+        minute: { start: 0, end: 0 },
+        hour: { start: 0, end: 0 },
+        day: { start: 0, end: 0 },
+        month: { start: 0, end: 0 },
+        weekday: { start: 0, end: 0 }
+      })
+    })
   })
 })
