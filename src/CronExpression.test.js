@@ -120,6 +120,55 @@ describe('CronExpression', () => {
 
       expect(expression.partAt(1)).toEqual('minute')
     })
+
+    it('returns weekday when index is on whitespace after it', () => {
+      const expression = new CronExpression('   * * * * *  ')
+
+      expect(expression.partAt(13)).toEqual('weekday')
+    })
+
+    it('returns hour when index is on whitespace between it and day', () => {
+      const expression = new CronExpression('* *  * * *')
+
+      expect(expression.partAt(4)).toEqual('hour')
+    })
+
+    it('returns minute when no parts', () => {
+      const expression = new CronExpression('       ')
+
+      expect(expression.partAt(2)).toEqual('minute')
+    })
+
+    it('returns minute when empty expression', () => {
+      const expression = new CronExpression('')
+
+      expect(expression.partAt(0)).toEqual('minute')
+    })
+
+    it('returns last existing part when index is at the end with less than 5 parts', () => {
+      const expression = new CronExpression('* * *  ')
+
+      expect(expression.partAt(6)).toEqual('day')
+    })
+
+    it('throws error when start index is less than 0', () => {
+      const expression = new CronExpression('* * * * *')
+
+      expect(() => expression.partAt(-1)).toThrow()
+    })
+
+    it('throws error when start- or end index is larger than expression length', () => {
+      const expression = new CronExpression('* * * * *')
+
+      expect(() => expression.partAt(100)).toThrow()
+      expect(() => expression.partAt(0, 100)).toThrow()
+    })
+
+    it('throws error when start index is larger than end index', () => {
+      const expression = new CronExpression('* * * * *')
+
+      expect(() => expression.partAt(2, 1)).toThrow()
+    })
   })
 
   describe('erroredParts', () => {

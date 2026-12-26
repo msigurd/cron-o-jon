@@ -53,13 +53,21 @@ export class CronExpression {
     return this.#expressionStr !== '@reboot';
   }
 
-  partAt(indexStart, indexEnd = undefined) {
-    for (const [name, { start, end }] of Object.entries(this.partsIndexes)) {
-      if (indexStart > end) continue;
-      if (indexEnd && (indexStart < start || indexEnd > end)) continue;
+  partAt(indexStart, indexEnd = indexStart) {
+    if (indexStart < 0 || indexEnd > this.#rawExpressionStr.length) throw new Error('Indexes must be within the expression');
+    if (indexStart > indexEnd) throw new Error('`indexStart` must not be larger than `indexEnd`');
 
-      return name;
+    let current = 'minute'; // starting/fallback part
+
+    for (const [name, { start }] of Object.entries(this.partsIndexes)) {
+      if (start > indexEnd) break; // index(es) are before any parts
+      if (start <= this.partsIndexes[current].start) continue; // missing parts reuse last part's indexes
+      if (start > indexStart) return; // selection reaches into another part
+
+      current = name;
     }
+
+    return current;
   }
 
   get erroredParts() {

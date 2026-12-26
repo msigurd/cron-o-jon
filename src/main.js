@@ -55,9 +55,7 @@ function handleExpressionInputClick({ target: { selectionStart }}) {
     return;
   }
 
-  const selectedPart = expression.partAt(selectionStart);
-
-  highlight(selectedPart ? selectedPart : 'weekday');
+  highlight(expression.partAt(selectionStart));
 }
 
 function handleExpressionInputSelect({ target: { selectionStart, selectionEnd } }) {
