@@ -190,10 +190,28 @@ describe('CronExpression', () => {
       expect(expression.erroredParts.toSorted()).toEqual(['minute', 'hour', 'day', 'month', 'weekday'].toSorted())
     })
 
+    it('returns array of parts with errors and parts that are missing', () => {
+      const expression = new CronExpression('* 24')
+
+      expect(expression.erroredParts.toSorted()).toEqual(['hour', 'day', 'month', 'weekday'].toSorted())
+    })
+
+    it('returns all parts when all are missing', () => {
+      const expression = new CronExpression('')
+
+      expect(expression.erroredParts.toSorted()).toEqual(['minute', 'hour', 'day', 'month', 'weekday'].toSorted())
+    })
+
     it('returns empty array for valid macro', () => {
       const expression = new CronExpression('@hourly')
 
       expect(expression.erroredParts).toEqual([])
+    })
+
+    it('returns all parts for invalid macro', () => {
+      const expression = new CronExpression('@horly')
+
+      expect(expression.erroredParts.toSorted()).toEqual(['minute', 'hour', 'day', 'month', 'weekday'].toSorted())
     })
   })
 

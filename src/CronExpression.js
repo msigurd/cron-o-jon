@@ -71,9 +71,9 @@ export class CronExpression {
   }
 
   get erroredParts() {
-    const errors = CRON_VALIDATE(this.#expressionStr, CRON_VALIDATE_OPTIONS).error;
+    if (this.isValid()) return []; // also covers macros
 
-    if (!errors) return [];
+    const errors = CRON_VALIDATE(this.#withMissingPartsFilled(), CRON_VALIDATE_OPTIONS).error;
 
     const partToPatternMap = { minute: 'minutes', hour: 'hours', day: 'daysOfMonth', month: 'months', weekday: 'daysOfWeek' };
     const joinedErrors = errors.join();
@@ -100,6 +100,13 @@ export class CronExpression {
 
   #normalized(expressionStr) {
     return expressionStr.trim().split(/\s+/).join(' ');
+  }
+
+  #withMissingPartsFilled() {
+    const parts = this.#expressionStr.split(' ').filter(Boolean);
+    const missingParts = CRON_PARTS.slice(parts.length).fill('missing');
+
+    return parts.concat(missingParts).join(' ');
   }
 
   #validate() {
