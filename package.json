@@ -15,7 +15,6 @@
   },
   "dependencies": {
     "cron-schedule": "^8.0.2",
-    "cron-validate": "^1.5.3",
     "cronstrue": "^3.71.0"
   }
 }

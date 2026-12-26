@@ -22,6 +22,18 @@ describe('CronExpression', () => {
 
       expect(expression.isValid()).toBeFalsy()
     })
+
+    it('returns false with more than 5 parts', () => {
+      const expression = new CronExpression('* * * * * *')
+
+      expect(expression.isValid()).toBeFalsy()
+    })
+
+    it.each(['@yearly', '@annually', '@monthly', '@weekly', '@daily', '@hourly', '@reboot'])('returns true with %s', macro => {
+      const expression = new CronExpression(macro)
+
+      expect(expression.isValid()).toBeTruthy()
+    })
   })
 
   describe('explain()', () => {
@@ -200,6 +212,12 @@ describe('CronExpression', () => {
       const expression = new CronExpression('')
 
       expect(expression.erroredParts.toSorted()).toEqual(['minute', 'hour', 'day', 'month', 'weekday'].toSorted())
+    })
+
+    it('returns empty array when more than 5 parts', () => {
+      const expression = new CronExpression('60 * * * * *')
+
+      expect(expression.erroredParts).toEqual([])
     })
 
     it('returns empty array for valid macro', () => {
