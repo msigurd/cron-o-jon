@@ -83,28 +83,15 @@ export class CronExpression {
   get partsIndexes() {
     if (this._partsIndexes) return this._partsIndexes;
 
-    let expression = this.#rawExpressionStr;
-
     const indexes = {};
-    const cronPartValues = expression.split(/\s+/).filter(Boolean);
+    const cronPartMatches = this.#rawExpressionStr.matchAll(/\S+/g);
+    let last = { start: 0, end: 0 };
 
-    for (const [i, part] of CRON_PARTS.entries()) {
-      let start, end;
-
-      const partValue = cronPartValues[i];
-
-      if (!partValue) { /* expression is invalid with less than 5 parts, so use last part's indexes */
-        start = indexes[CRON_PARTS[i-1]]?.start || 0;
-        end = indexes[CRON_PARTS[i-1]]?.end || 0;
-      } else {
-        start = expression.indexOf(partValue);
-        end = start + partValue.length;
-
-        // indexes registered, replace part value with blank string of same length
-        expression = expression.replace(partValue, ' '.repeat(partValue.length));
-      }
-
-      indexes[part] = { start, end };
+    for (const part of CRON_PARTS) {
+      const { value, done } = cronPartMatches.next();
+      // expression is invalid with less than 5 parts, so reuse last part's indexes when matches run out
+      if (!done) last = { start: value.index, end: value.index + value[0].length };
+      indexes[part] = last;
     }
 
     return this._partsIndexes = indexes;
