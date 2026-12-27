@@ -22,6 +22,12 @@ describe('CronExpression', () => {
 
       expect(expression.isValid()).toBeFalsy()
     })
+
+    it.each(['@yearly', '@annually', '@monthly', '@weekly', '@daily', '@hourly', '@reboot'])('returns true with %s', macro => {
+      const expression = new CronExpression(macro)
+
+      expect(expression.isValid()).toBeTruthy()
+    })
   })
 
   describe('explain()', () => {
