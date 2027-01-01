@@ -49,15 +49,6 @@ function setExplanation() {
   EXPLANATION_EL.innerText = expression.explain();
 }
 
-function handleExpressionInputClick({ target: { selectionStart }}) {
-  if (expression.isMacro()) {
-    dehighlight();
-    return;
-  }
-
-  highlight(expression.partAt(selectionStart));
-}
-
 function handleExpressionInputSelect({ target: { selectionStart, selectionEnd } }) {
   if (expression.isMacro()) {
     dehighlight();
@@ -183,7 +174,7 @@ function setHash() {
 }
 
 EXPRESSION_INPUT_EL.addEventListener('input', handleExpressionInput);
-EXPRESSION_INPUT_EL.addEventListener('click', handleExpressionInputClick);
+EXPRESSION_INPUT_EL.addEventListener('click', handleExpressionInputSelect);
 EXPRESSION_INPUT_EL.addEventListener('keyup', handleExpressionInputSelect);
 EXPRESSION_INPUT_EL.addEventListener('select', handleExpressionInputSelect);
 EXPRESSION_INPUT_EL.addEventListener('blur', handleExpressionInputBlur);
